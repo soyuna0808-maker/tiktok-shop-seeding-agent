@@ -1,0 +1,13 @@
+handle,followers,median_views,avg_likes,avg_comments,avg_shares,lip_beauty_share,kbeauty_content,shop_videos_90d,us_audience_share,brand_safety,competitor_collab,contact,recent_video
+@glossdiary.demo,84000,41000,3900,210,180,0.62,yes,14,0.71,ok,Laneige,glossdiary.demo@example.com,"tested 5 drugstore lip oils in one day"
+@seoulglowkate.demo,212000,96000,8100,520,640,0.48,yes,22,0.64,ok,,kate.collabs@example.com,"my 3-step Korean makeup for school mornings"
+@lipsbylina.demo,38000,27000,2900,190,95,0.81,no,6,0.82,ok,,lina.creates@example.com,"lip combo of the week: brown liner + clear gloss"
+@kbeautyjun.demo,540000,180000,12400,890,1500,0.35,yes,31,0.58,ok,Peripera,jun.mgmt@example.com,"K-beauty products that went viral this year"
+@quietmakeup.demo,9200,8800,910,64,40,0.70,yes,2,0.77,ok,,quietmakeup.demo@example.com,"no-makeup makeup for oily skin"
+@dailygrwm.tay.demo,1350000,310000,19800,1100,2100,0.22,no,40,0.69,ok,Rare Beauty,tay.partnerships@example.com,"GRWM for a first date"
+@glassskinmia.demo,126000,22000,1100,60,30,0.44,yes,9,0.55,ok,,mia.glassskin@example.com,"glass skin routine for winter"
+@budgetbeautybri.demo,295000,140000,11500,980,820,0.51,no,35,0.88,ok,e.l.f.,bri.biz@example.com,"dupes that are better than the original"
+@lipcomboqueen.demo,61000,52000,6200,410,390,0.88,no,11,0.79,ok,,lipcomboqueen@example.com,"rating every lip oil shade I own"
+@edgybeautyrex.demo,410000,120000,9400,1300,700,0.30,no,18,0.61,flag,,rex.contact@example.com,"rating products I hate (rant)"
+@softgirlsoo.demo,73000,35000,3100,240,150,0.57,yes,7,0.49,ok,,soo.softgirl@example.com,"Olive Young haul and first impressions"
+@everydaynat.demo,18500,16000,1500,95,70,0.66,no,4,0.84,ok,,nat.everyday@example.com,"5-minute makeup for nurses on shift"

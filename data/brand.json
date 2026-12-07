@@ -1,0 +1,33 @@
+{
+  "_note": "Public information only. Replace approved_claims with the brand's official claim sheet before real use.",
+  "brand": "nooni",
+  "company": "Memebox",
+  "product": "nooni Apple Seed Lip Oil",
+  "size": "3.7 ml (0.12 fl oz)",
+  "price_usd": 15.0,
+  "shades": ["Appleberry", "Applecherry", "Appleplum", "Applewine", "Clear"],
+  "market": "United States",
+  "campaign_goal": "Drive TikTok Shop GMV for the core lip oil line",
+  "tone_keywords": ["glassy", "juicy", "apple-fresh", "everyday", "K-beauty"],
+  "approved_claims": [
+    "Lightweight, non-sticky oil with a high-shine, glass-like finish",
+    "Tinted shades use a pH-responsive formula that shows a personalized pink stain",
+    "Apple seed oil is rich in fatty acids that help condition and soften lips"
+  ],
+  "banned_phrases": ["heals", "treats", "cures", "clinically proven", "%"],
+  "credentials": "Winner, 2026 Allure CLEAN Best of Beauty Award for Lip Oil",
+  "offer": {
+    "commission_rate": 0.20,
+    "seed_units": 3,
+    "unit_cost_usd": 3.0,
+    "shipping_usd": 5.0,
+    "flat_fee_by_tier": {"Nano": 0, "Micro": 0, "Mid": 300, "Macro": 1200, "Mega": 3000},
+    "post_window_days": 14
+  },
+  "forecast_assumptions": {
+    "sponsored_view_factor": {"low": 0.6, "base": 0.7, "high": 0.8},
+    "ctr": {"low": 0.01, "base": 0.02, "high": 0.03},
+    "cvr": {"low": 0.02, "base": 0.04, "high": 0.06},
+    "aov_usd": 15.0
+  }
+}
