@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok Shop 시딩 에이전트 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working tool, calm and precise, with the warmth of a K-beauty brand.
+   IDEA: an agent console beside a campaign board, like an ops screen at a beauty brand.
+   PICTURE: the live pipeline of agent steps lighting up, then the results it produced.
+   COLOUR and TYPE: apple red #d6264a lead, blush #fdecef, ink #1d1418; Outfit for figures, Noto Sans KR for text.
+   LAYOUT: header band with run button, pipeline + log side by side, results tabs full width. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140d10);--ink:light-dark(#1d1418,#f6eef0);--mute:light-dark(#6d5d63,#b9a8ae);--red:#d6264a;--blush:light-dark(#fdecef,#2a161c);--line:light-dark(#eadde1,#3a262d);--card:light-dark(#fff,#1c1216);--ok:light-dark(#137a4b,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:Outfit,"Noto Sans KR",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.num{font-family:Outfit,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4.4vw,46px)}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.92}
+.run{background:#fff;color:var(--red);border:0;padding:0 26px;font-weight:700;font-size:16px}
+.run[disabled]{opacity:.6;cursor:default}
+.tag{font-size:13px;opacity:.85;margin-top:8px}
+</style>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>TikTok Shop 크리에이터 시딩 에이전트</h1>
+    <p>크리에이터 채점, 성과 예측, 영어 컨택 메일, 콘텐츠 브리프까지 마케팅 인턴의 업무를 AI 에이전트가 수행합니다. 발송만 사람이 승인합니다.</p>
+    <div class="tag">가상 크리에이터 12명과 공개 브랜드 정보로 실행한 실제 결과입니다.</div>
+  </div>
+  <button class="run" id="run">에이전트 실행</button>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);transition:background .3s,border-color .3s}
+.steps .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px Outfit,sans-serif;background:var(--blush);color:var(--red)}
+.steps b{display:block}.steps span{color:var(--mute);font-size:14px}
+.steps li.on{border-color:var(--red)}.steps li.on .dot{background:var(--red);color:#fff}
+.steps li.done .dot{background:var(--ok);color:#fff}
+.log{background:#1d1418;color:#f3dfe4;border-radius:14px;padding:16px;font:12.5px/1.6 ui-monospace,Menlo,monospace;height:420px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.log .t{color:#ff8fa6}.log .ok{color:#7fe0ae}.log .no{color:#ffb86b}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="band"><div class="wrap stage">
+  <div>
+    <h2 style="font-size:24px;margin-bottom:14px">에이전트가 하는 일</h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+  <div>
+    <h2 style="font-size:24px;margin-bottom:14px">실행 기록</h2>
+    <div class="log" id="log" aria-live="polite">실행 버튼을 누르면 에이전트가 도구를 호출하는 과정이 여기에 나타납니다.</div>
+    <p class="cap">실제 프로그램의 실행 기록을 그대로 재생합니다. 숫자는 모두 코드로 계산한 값입니다.</p>
+  </div>
+</div></section>
+
+<style>
+.res{background:var(--blush)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px}
+.kpi .v{font-size:clamp(24px,3vw,32px);font-weight:700;color:var(--red)}.kpi .l{font-size:13px;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border-radius:14px;padding:18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
+tr.pick td:first-child{font-weight:700;color:var(--red)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:90px}.bar i{display:block;height:100%;background:var(--red)}
+.note{font-size:12.5px;color:var(--mute)}
+.fc{display:grid;gap:18px}
+.fc .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:600px){.fc .row{grid-template-columns:minmax(0,1fr)}}
+.track{position:relative;height:34px}
+.track .rng{position:absolute;top:16px;height:2px;background:var(--mute)}
+.track .base{position:absolute;top:9px;width:16px;height:16px;border-radius:50%;background:var(--red);transform:translateX(-50%)}
+.track .lab{position:absolute;top:-4px;font-size:12px;white-space:nowrap;transform:translateX(-50%)}
+.mail{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.mail pre{white-space:pre-wrap;font:14px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:10px 0}
+.mail .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mail button{border:0;background:var(--red);color:#fff;padding:0 18px;font-weight:700}
+.mail .sent{color:var(--ok);font-weight:700}
+.brief h3{font-size:17px;margin:18px 0 6px}.brief h3:first-child{margin-top:0}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;text-align:start!important;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+</style>
+<section class="band res"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,32px)" id="rtitle">결과는 에이전트 실행 후 나타납니다</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="panel" id="panel"><div class="empty">위의 <b>에이전트 실행</b>을 눌러 주세요.</div></div>
+  <p class="cap">가정: 협찬 할인 0.6~0.8, 클릭률 1~3%, 전환율 2~6%, 객단가 $15, 커미션 20%. 실제 도입 시 회사의 과거 실적으로 바꿉니다.</p>
+</div></section>
+
+<script>
+{
+const D = {"brand": {"_note": "Public information only. Replace approved_claims with the brand's official claim sheet before real use.", "brand": "nooni", "company": "Memebox", "product": "nooni Apple Seed Lip Oil", "size": "3.7 ml (0.12 fl oz)", "price_usd": 15.0, "shades": ["Appleberry", "Applecherry", "Appleplum", "Applewine", "Clear"], "market": "United States", "campaign_goal": "Drive TikTok Shop GMV for the core lip oil line", "tone_keywords": ["glassy", "juicy", "apple-fresh", "everyday", "K-beauty"], "approved_claims": ["Lightweight, non-sticky oil with a high-shine, glass-like finish", "Tinted shades use a pH-responsive formula that shows a personalized pink stain", "Apple seed oil is rich in fatty acids that help condition and soften lips"], "banned_phrases": ["heals", "treats", "cures", "clinically proven", "%"], "credentials": "Winner, 2026 Allure CLEAN Best of Beauty Award for Lip Oil", "offer": {"commission_rate": 0.2, "seed_units": 3, "unit_cost_usd": 3.0, "shipping_usd": 5.0, "flat_fee_by_tier": {"Nano": 0, "Micro": 0, "Mid": 300, "Macro": 1200, "Mega": 3000}, "post_window_days": 14}, "forecast_assumptions": {"sponsored_view_factor": {"low": 0.6, "base": 0.7, "high": 0.8}, "ctr": {"low": 0.01, "base": 0.02, "high": 0.03}, "cvr": {"low": 0.02, "base": 0.04, "high": 0.06}, "aov_usd": 15.0}}, "scores": [{"handle": "@seoulglowkate.demo", "tier": "Mid", "followers": 212000, "median_views": 96000, "engagement_rate": 0.0965, "score": 91.3, "breakdown": {"fit": 22.0, "view_health": 20, "engagement": 19.3, "commerce": 20, "safety": 10}, "notes": [], "contact": "kate.collabs@example.com", "recent_video": "my 3-step Korean makeup for school mornings"}, {"handle": "@glossdiary.demo", "tier": "Micro", "followers": 84000, "median_views": 41000, "engagement_rate": 0.1046, "score": 89.5, "breakdown": {"fit": 25.5, "view_health": 20, "engagement": 20, "commerce": 14.0, "safety": 10}, "notes": ["recent collab with Laneige"], "contact": "glossdiary.demo@example.com", "recent_video": "tested 5 drugstore lip oils in one day"}, {"handle": "@kbeautyjun.demo", "tier": "Macro", "followers": 540000, "median_views": 180000, "engagement_rate": 0.0822, "score": 81.8, "breakdown": {"fit": 18.8, "view_health": 16.7, "engagement": 16.4, "commerce": 20, "safety": 10}, "notes": ["US audience only 58%", "recent collab with Peripera"], "contact": "jun.mgmt@example.com", "recent_video": "K-beauty products that went viral this year"}, {"handle": "@budgetbeautybri.demo", "tier": "Mid", "followers": 295000, "median_views": 140000, "engagement_rate": 0.095, "score": 81.8, "breakdown": {"fit": 12.8, "view_health": 20, "engagement": 19.0, "commerce": 20, "safety": 10}, "notes": ["recent collab with e.l.f."], "contact": "bri.biz@example.com", "recent_video": "dupes that are better than the original"}, {"handle": "@softgirlsoo.demo", "tier": "Micro", "followers": 73000, "median_views": 35000, "engagement_rate": 0.0997, "score": 81.2, "breakdown": {"fit": 24.2, "view_health": 20, "engagement": 19.9, "commerce": 7.0, "safety": 10}, "notes": ["US audience only 49%"], "contact": "soo.softgirl@example.com", "recent_video": "Olive Young haul and first impressions"}, {"handle": "@lipcomboqueen.demo", "tier": "Micro", "followers": 61000, "median_views": 52000, "engagement_rate": 0.1346, "score": 81.0, "breakdown": {"fit": 20, "view_health": 20, "engagement": 20, "commerce": 11.0, "safety": 10}, "notes": [], "contact": "lipcomboqueen@example.com", "recent_video": "rating every lip oil shade I own"}, {"handle": "@quietmakeup.demo", "tier": "Nano", "followers": 9200, "median_views": 8800, "engagement_rate": 0.1152, "score": 79.5, "breakdown": {"fit": 27.5, "view_health": 20, "engagement": 20, "commerce": 2.0, "safety": 10}, "notes": [], "contact": "quietmakeup.demo@example.com", "recent_video": "no-makeup makeup for oily skin"}, {"handle": "@lipsbylina.demo", "tier": "Micro", "followers": 38000, "median_views": 27000, "engagement_rate": 0.118, "score": 76.0, "breakdown": {"fit": 20, "view_health": 20, "engagement": 20, "commerce": 6.0, "safety": 10}, "notes": [], "contact": "lina.creates@example.com", "recent_video": "lip combo of the week: brown liner + clear gloss"}, {"handle": "@everydaynat.demo", "tier": "Micro", "followers": 18500, "median_views": 16000, "engagement_rate": 0.1041, "score": 70.5, "breakdown": {"fit": 16.5, "view_health": 20, "engagement": 20, "commerce": 4.0, "safety": 10}, "notes": [], "contact": "nat.everyday@example.com", "recent_video": "5-minute makeup for nurses on shift"}, {"handle": "@dailygrwm.tay.demo", "tier": "Mega", "followers": 1350000, "median_views": 310000, "engagement_rate": 0.0742, "score": 61.8, "breakdown": {"fit": 5.5, "view_health": 11.5, "engagement": 14.8, "commerce": 20, "safety": 10}, "notes": ["recent collab with Rare Beauty"], "contact": "tay.partnerships@example.com", "recent_video": "GRWM for a first date"}, {"handle": "@glassskinmia.demo", "tier": "Mid", "followers": 126000, "median_views": 22000, "engagement_rate": 0.0541, "score": 59.5, "breakdown": {"fit": 21.0, "view_health": 8.7, "engagement": 10.8, "commerce": 9.0, "safety": 10}, "notes": ["US audience only 55%", "low views vs followers (possible inactive audience)"], "contact": "mia.glassskin@example.com", "recent_video": "glass skin routine for winter"}, {"handle": "@edgybeautyrex.demo", "tier": "Mid", "followers": 410000, "median_views": 120000, "engagement_rate": 0.095, "score": 59.1, "breakdown": {"fit": 7.5, "view_health": 14.6, "engagement": 19.0, "commerce": 18.0, "safety": 0}, "notes": ["brand-safety flag: review content before contact"], "contact": "rex.contact@example.com", "recent_video": "rating products I hate (rant)"}], "forecasts": {"@seoulglowkate.demo": {"handle": "@seoulglowkate.demo", "tier": "Mid", "fixed_cost_usd": 314.0, "low": {"views": 57600, "clicks": 576, "orders": 11.5, "gmv_usd": 172.8, "cost_usd": 348.56, "roas": 0.5}, "base": {"views": 67200, "clicks": 1344, "orders": 53.8, "gmv_usd": 806.4, "cost_usd": 475.28, "roas": 1.7}, "high": {"views": 76800, "clicks": 2304, "orders": 138.2, "gmv_usd": 2073.6, "cost_usd": 728.72, "roas": 2.85}, "breakeven_views_base": 32708}, "@glossdiary.demo": {"handle": "@glossdiary.demo", "tier": "Micro", "fixed_cost_usd": 14.0, "low": {"views": 24600, "clicks": 246, "orders": 4.9, "gmv_usd": 73.8, "cost_usd": 28.76, "roas": 2.57}, "base": {"views": 28700, "clicks": 574, "orders": 23.0, "gmv_usd": 344.4, "cost_usd": 82.88, "roas": 4.16}, "high": {"views": 32800, "clicks": 984, "orders": 59.0, "gmv_usd": 885.6, "cost_usd": 191.12, "roas": 4.63}, "breakeven_views_base": 1458}, "@kbeautyjun.demo": {"handle": "@kbeautyjun.demo", "tier": "Macro", "fixed_cost_usd": 1214.0, "low": {"views": 108000, "clicks": 1080, "orders": 21.6, "gmv_usd": 324.0, "cost_usd": 1278.8, "roas": 0.25}, "base": {"views": 126000, "clicks": 2520, "orders": 100.8, "gmv_usd": 1512.0, "cost_usd": 1516.4, "roas": 1.0}, "high": {"views": 144000, "clicks": 4320, "orders": 259.2, "gmv_usd": 3888.0, "cost_usd": 1991.6, "roas": 1.95}, "breakeven_views_base": 126458}}, "drafts": {"@seoulglowkate.demo": "# @seoulglowkate.demo | paid | email\n\n**Subject:** Collab idea: nooni Apple Seed Lip Oil x @seoulglowkate.demo\n\nHi seoulglowkate,\n\nI'm on the creator team at nooni, the Korean lip care brand behind nooni Apple Seed Lip Oil.\nI loved your video \"my 3-step Korean makeup for school mornings\" and think your audience would enjoy trying our lip oil on camera.\n\nWhat we'd love: 1 TikTok video (30-60 sec) with the TikTok Shop product link, posted within 14 days of delivery.\nWhat you get: 3 shades of the lip oil to keep, plus 20% commission on TikTok Shop sales from your video, and a $300 flat fee.\n\nWhy it fits: lightweight, non-sticky oil with a high-shine, glass-like finish, and tinted shades use a pH-responsive formula that shows a personalized pink stain.\n\nPlease turn on TikTok's commercial content setting and add #ad to the caption.\n\nIf you're open to it, just reply with your shipping address and favorite shade. Happy to answer any questions!\n\nBest,\n[Your name]\nnooni Creator Partnerships\n", "@glossdiary.demo": "# @glossdiary.demo | seeding_commission | email\n\n**Subject:** Collab idea: nooni Apple Seed Lip Oil x @glossdiary.demo\n\nHi glossdiary,\n\nI'm on the creator team at nooni, the Korean lip care brand behind nooni Apple Seed Lip Oil.\nI loved your video \"tested 5 drugstore lip oils in one day\" and think your audience would enjoy trying our lip oil on camera.\n\nWhat we'd love: 1 TikTok video (30-60 sec) with the TikTok Shop product link, posted within 14 days of delivery.\nWhat you get: 3 shades of the lip oil to keep, plus 20% commission on TikTok Shop sales from your video.\n\nWhy it fits: lightweight, non-sticky oil with a high-shine, glass-like finish, and tinted shades use a pH-responsive formula that shows a personalized pink stain.\n\nPlease turn on TikTok's commercial content setting and add #ad to the caption.\n\nIf you're open to it, just reply with your shipping address and favorite shade. Happy to answer any questions!\n\nBest,\n[Your name]\nnooni Creator Partnerships\n", "@kbeautyjun.demo": "# @kbeautyjun.demo | paid | email\n\n**Subject:** Collab idea: nooni Apple Seed Lip Oil x @kbeautyjun.demo\n\nHi kbeautyjun,\n\nI'm on the creator team at nooni, the Korean lip care brand behind nooni Apple Seed Lip Oil.\nI loved your video \"K-beauty products that went viral this year\" and think your audience would enjoy trying our lip oil on camera.\n\nWhat we'd love: 1 TikTok video (30-60 sec) with the TikTok Shop product link, posted within 14 days of delivery.\nWhat you get: 3 shades of the lip oil to keep, plus 20% commission on TikTok Shop sales from your video, and a $1,200 flat fee.\n\nWhy it fits: lightweight, non-sticky oil with a high-shine, glass-like finish, and tinted shades use a pH-responsive formula that shows a personalized pink stain.\n\nPlease turn on TikTok's commercial content setting and add #ad to the caption.\n\nIf you're open to it, just reply with your shipping address and favorite shade. Happy to answer any questions!\n\nBest,\n[Your name]\nnooni Creator Partnerships\n"}, "brief": "# nooni Apple Seed Lip Oil - Creator Content Brief\n\n## Campaign overview\nDrive TikTok Shop GMV for the core lip oil line. Market: United States. Winner, 2026 Allure CLEAN Best of Beauty Award for Lip Oil.\n\n## Product\n- nooni Apple Seed Lip Oil, 3.7 ml (0.12 fl oz), $15.00\n- Shades: Appleberry, Applecherry, Appleplum, Applewine, Clear\n\nKey points (approved wording only):\n1. Lightweight, non-sticky oil with a high-shine, glass-like finish\n2. Tinted shades use a pH-responsive formula that shows a personalized pink stain\n3. Apple seed oil is rich in fatty acids that help condition and soften lips\n\n## Brand vibe\nKeywords: glassy, juicy, apple-fresh, everyday, K-beauty. Natural light, close-up lips, real texture. Avoid heavy filters that change the shade.\n\n## Hook ideas\n- \"This lip oil turns a different shade on everyone. Here's mine.\"\n- \"The viral K-beauty lip oil. Is it worth the hype?\"\n- \"Clear oil vs. tinted oil: watch what happens on my lips.\"\n- \"My no-makeup-day lip in one swipe.\"\n\n## Formats\n| Format | What to show |\n| --- | --- |\n| GRWM | The lip oil as the final step of your look |\n| Shade test | 2-3 shades on lips, then the tint after a few minutes |\n| Wear test | Shine at first swipe, the tint a few hours later |\n\n## Must-haves and don'ts\n- Say \"nooni Apple Seed Lip Oil\" once, show it on your lips, add the TikTok Shop link.\n- No medical claims (\"heals\", \"treats\", \"cures\"), no unapproved numbers, no negative brand comparisons.\n\n## Deliverables and compensation\n- 1 video, 30-60 sec, posted within 14 days of delivery\n- 3 shades to keep + 20% commission on TikTok Shop sales from your video\n\n## Disclosure\nTurn on TikTok's commercial content setting and add #ad to the caption.\n", "log": ["[agent] Reading brand profile and scoring candidates.", "  -> get_brand_profile({})", "  -> score_creators({})", "[agent] Picked: @seoulglowkate.demo (91.3), @glossdiary.demo (89.5), @kbeautyjun.demo (81.8)", "  -> forecast_performance({\"handle\": \"@seoulglowkate.demo\"})", "  -> save_outreach_draft({\"handle\": \"@seoulglowkate.demo\", \"offer_type\": \"paid\", \"channel\": \"email\", \"subject\": \"Collab idea: nooni Apple Seed Lip Oil x ...\", \"body\": \"Hi seoulglowkate,\\n\\nI'm on the creator te...\"})", "     {\"saved\": true, \"file\": \"drafts/seoulglowkate_demo_paid_email.md\", \"ok\": true, \"banned_found\": [], \"mentions_disclosure\": true}", "  -> forecast_performance({\"handle\": \"@glossdiary.demo\"})", "  -> save_outreach_draft({\"handle\": \"@glossdiary.demo\", \"offer_type\": \"seeding_commission\", \"channel\": \"email\", \"subject\": \"Collab idea: nooni Apple Seed Lip Oil x ...\", \"body\": \"Hi glossdiary,\\n\\nI'm on the creator team ...\"})", "     {\"saved\": true, \"file\": \"drafts/glossdiary_demo_seeding_commission_email.md\", \"ok\": true, \"banned_found\": [], \"mentions_disclosure\": true}", "  -> forecast_performance({\"handle\": \"@kbeautyjun.demo\"})", "  -> save_outreach_draft({\"handle\": \"@kbeautyjun.demo\", \"offer_type\": \"paid\", \"channel\": \"email\", \"subject\": \"Collab idea: nooni Apple Seed Lip Oil x ...\", \"body\": \"Hi kbeautyjun,\\n\\nI'm on the creator team ...\"})", "     {\"saved\": true, \"file\": \"drafts/kbeautyjun_demo_paid_email.md\", \"ok\": true, \"banned_found\": [], \"mentions_disclosure\": true}", "  -> save_content_brief({\"markdown\": \"# nooni Apple Seed Lip Oil - Creator Con...\"})", "     {\"saved\": true, \"file\": \"content_brief.md\", \"ok\": true, \"banned_found\": [], \"mentions_disclosure\": true}", "  -> update_tracker({})", "  -> request_send_approval({\"handle\": \"@seoulglowkate.demo\"})", "     {\"approved\": false, \"sent\": false, \"reason\": \"manager did not approve\"}", "  -> request_send_approval({\"handle\": \"@glossdiary.demo\"})", "     {\"approved\": false, \"sent\": false, \"reason\": \"manager did not approve\"}", "  -> request_send_approval({\"handle\": \"@kbeautyjun.demo\"})", "     {\"approved\": false, \"sent\": false, \"reason\": \"manager did not approve\"}", "Summary for the marketing manager:\n- @seoulglowkate.demo (Mid, score 91.3): base case ~54 orders, $806 GMV, ROAS 1.7\n- @glossdiary.demo (Micro, score 89.5): base case ~23 orders, $344 GMV, ROAS 4.16 | note: recent collab with Laneige\n- @kbeautyjun.demo (Macro, score 81.8): base case ~101 orders, $1,512 GMV, ROAS 1.0 | note: US audience only 58%; recent collab with Peripera\n- Sent: none (demo: copied to outbox/, no real email).\n- Needs a human decision: final commission rate, flat fees for Mid+ tiers, ship dates."]};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 0});
+const picks = Object.keys(D.drafts);
+const sent = new Set();
+const STEPS = [
+  ['브랜드 정보 읽기', '제품, 승인된 효능 문구, 오퍼 조건'],
+  ['크리에이터 채점', '12명을 100점 기준으로 평가하고 논란 계정 제외'],
+  ['성과 예측', '조회수 → 클릭 → 주문 → GMV → ROAS, 3개 시나리오'],
+  ['영어 컨택 메일 작성', '최근 영상을 언급한 개인화 메일, 효능 표현 검사'],
+  ['콘텐츠 브리프 작성', '승인 문구만 사용, #ad 표시 의무 포함'],
+  ['트래커 저장', '점수·예측·상태를 엑셀로 정리'],
+  ['발송 승인 요청', '사람이 승인해야만 발송'],
+];
+const stepOf = line => line.includes('get_brand') ? 0 : line.includes('score_creators') || line.includes('Picked') ? 1
+  : line.includes('forecast_') ? 2 : line.includes('save_outreach') ? 3 : line.includes('save_content') ? 4
+  : line.includes('update_tracker') ? 5 : line.includes('request_send') || line.startsWith('Summary') ? 6 : -1;
+
+const $ = id => document.getElementById(id);
+$('steps').innerHTML = STEPS.map((s, i) => `<li id="s${i}"><div class="dot">${i + 1}</div><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('');
+
+function logHtml(line) {
+  const e = esc(line);
+  if (line.includes('"saved": true') || line.includes('"sent": true')) return `<span class="ok">${e}</span>`;
+  if (line.includes('"approved": false')) return `<span class="no">${e.replace('manager did not approve', 'waiting for manager approval')}</span>`;
+  if (line.startsWith('  ->')) return `<span class="t">${e}</span>`;
+  return e;
+}
+
+$('run').addEventListener('click', () => {
+  const btn = $('run'); btn.disabled = true; btn.textContent = '실행 중...';
+  const log = $('log'); log.innerHTML = '';
+  document.querySelectorAll('.steps li').forEach(li => li.className = '');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, cur = -1;
+  const tick = () => {
+    if (i >= D.log.length) {
+      document.querySelectorAll('.steps li').forEach(li => li.className = 'done');
+      btn.disabled = false; btn.textContent = '다시 실행'; showResults(); return;
+    }
+    const line = D.log[i++];
+    const s = stepOf(line);
+    if (s >= 0 && s !== cur) {
+      for (let k = 0; k < s; k++) $('s' + k).className = 'done';
+      $('s' + s).className = 'on'; cur = s;
+    }
+    log.insertAdjacentHTML('beforeend', logHtml(line) + '\n');
+    log.scrollTop = log.scrollHeight;
+    setTimeout(tick, reduce ? 0 : 260);
+  };
+  tick();
+});
+
+function showResults() {
+  const base = picks.map(h => D.forecasts[h].base);
+  const gmv = base.reduce((a, b) => a + b.gmv_usd, 0), cost = base.reduce((a, b) => a + b.cost_usd, 0);
+  $('rtitle').textContent = `상위 ${picks.length}명 섭외 시 기준 시나리오 GMV 약 $${fmt(gmv)}`;
+  $('kpis').innerHTML = [
+    [D.scores.length + '명', '검토한 크리에이터'], [picks.length + '명', '추천 및 메일 작성'],
+    ['$' + fmt(gmv), '예상 GMV (기준)'], [(gmv / cost).toFixed(1) + '배', '예상 ROAS (기준)'],
+  ].map(k => `<div class="kpi"><div class="v num">${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join('');
+  const T = [['c', '크리에이터 점수'], ['f', '성과 예측'], ['m', '영어 컨택 메일'], ['b', '콘텐츠 브리프']];
+  $('tabs').innerHTML = T.map((t, i) => `<button role="tab" data-t="${t[0]}" aria-selected="${i === 0}">${t[1]}</button>`).join('');
+  show('c');
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+
+function show(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  const P = $('panel');
+  if (t === 'c') P.innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>크리에이터</th><th>티어</th><th class="r">팔로워</th><th class="r">조회수 중앙값</th><th class="r">참여율</th><th>점수</th><th>메모</th></tr></thead><tbody>${
+    D.scores.map(s => `<tr class="${picks.includes(s.handle) ? 'pick' : ''}"><td data-l="크리에이터">${esc(s.handle)}${picks.includes(s.handle) ? ' ✓' : ''}</td><td data-l="티어">${esc(s.tier)}</td><td data-l="팔로워" class="r num">${fmt(s.followers)}</td><td data-l="조회수 중앙값" class="r num">${fmt(s.median_views)}</td><td data-l="참여율" class="r num">${(s.engagement_rate * 100).toFixed(1)}%</td><td data-l="점수"><span class="num">${s.score}</span><div class="bar"><i style="width:${s.score}%"></i></div></td><td data-l="메모" class="note">${esc(s.notes.join(' · '))}</td></tr>`).join('')
+  }</tbody></table></div><p class="note">✓ 추천 3명. 브랜드 안전성 문제가 있는 계정은 점수와 관계없이 제외합니다.</p>`;
+  if (t === 'f') {
+    const max = Math.max(...picks.map(h => D.forecasts[h].high.gmv_usd)) * 1.08;
+    const x = v => (v / max * 100).toFixed(2) + '%';
+    P.innerHTML = `<p class="note" style="margin-top:0">점은 기준 시나리오 GMV, 선은 보수~낙관 범위입니다.</p><div class="fc">${picks.map(h => {
+      const f = D.forecasts[h];
+      return `<div class="row"><div><b>${esc(h)}</b><div class="note">${esc(f.tier)} · 비용 $${fmt(f.base.cost_usd)} · ROAS ${f.base.roas.toFixed(1)}</div></div>
+      <div class="track"><div class="rng" style="left:${x(f.low.gmv_usd)};width:calc(${x(f.high.gmv_usd)} - ${x(f.low.gmv_usd)})"></div><div class="base" style="left:${x(f.base.gmv_usd)}"></div><div class="lab num" style="left:${x(f.base.gmv_usd)}">$${fmt(f.base.gmv_usd)}</div></div></div>`;
+    }).join('')}</div>
+    <div class="scroll" style="margin-top:18px"><table><thead><tr><th>크리에이터</th><th>시나리오</th><th class="r">조회수</th><th class="r">주문</th><th class="r">GMV</th><th class="r">비용</th><th class="r">ROAS</th></tr></thead><tbody>${
+      picks.flatMap(h => ['low', 'base', 'high'].map(s => { const d = D.forecasts[h][s];
+        return `<tr><td>${esc(h)}</td><td>${{low: '보수', base: '기준', high: '낙관'}[s]}</td><td class="r num">${fmt(d.views)}</td><td class="r num">${fmt(d.orders)}</td><td class="r num">$${fmt(d.gmv_usd)}</td><td class="r num">$${fmt(d.cost_usd)}</td><td class="r num">${d.roas.toFixed(1)}</td></tr>`; })).join('')
+    }</tbody></table></div><p class="note">고정비가 붙는 큰 계정은 GMV가 커도 ROAS가 낮게 나옵니다.</p>`;
+  }
+  if (t === 'm') P.innerHTML = picks.map(h => {
+    const txt = D.drafts[h].split('\n').slice(2).join('\n').replace(/\*\*/g, '');
+    return `<div class="mail"><b>${esc(h)}</b><pre>${esc(txt.trim())}</pre><div class="act">${
+      sent.has(h) ? '<span class="sent">발송 완료 (데모: 실제 메일은 보내지 않음)</span>'
+                  : `<button data-h="${esc(h)}">승인하고 발송</button><span class="note">효능 표현 검사 통과 · #ad 안내 포함</span>`}</div></div>`;
+  }).join('');
+  if (t === 'b') P.innerHTML = `<div class="brief">${md(D.brief)}</div>`;
+}
+$('panel').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) { sent.add(b.dataset.h); show('m'); } });
+
+function md(src) {
+  const out = []; let list = false, tbl = [];
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const flush = () => { if (list) { out.push('</ul>'); list = false; }
+    if (tbl.length) { const rows = tbl.filter(r => !/^\|\s*-/.test(r)).map(r => r.split('|').slice(1, -1).map(c => c.trim()));
+      out.push('<div class="scroll"><table><thead><tr>' + rows[0].map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+        rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>'); tbl = []; } };
+  for (const l of src.split('\n')) {
+    if (l.startsWith('|')) { if (list) { out.push('</ul>'); list = false; } tbl.push(l); continue; }
+    if (tbl.length) flush();
+    if (l.startsWith('# ')) { flush(); out.push(`<h3 style="font-size:20px">${inline(l.slice(2))}</h3>`); }
+    else if (l.startsWith('## ')) { flush(); out.push(`<h3>${inline(l.slice(3))}</h3>`); }
+    else if (/^(- |\d+\. )/.test(l)) { if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${inline(l.replace(/^(- |\d+\. )/, ''))}</li>`); }
+    else if (l.trim()) { flush(); out.push(`<p>${inline(l)}</p>`); }
+  }
+  flush(); return out.join('');
+}
+}
+</script>
+</body>
+</html>
